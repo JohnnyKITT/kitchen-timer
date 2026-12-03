@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!-- The Kitchen Timer on the Screens core (DS-9). Runs from its own folder with no server and no internet: open this
+     file in Chrome. Built into build/kitchen-timer/ by build_apps.py, which adds core/, vendor/, pictures/, sounds/
+     and build-info.js beside it. (Claude Sonnet 5.5, 2026-12-03) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitchen Timer</title>
+<link rel="stylesheet" href="core/core.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="stage" aria-hidden="true"></div>
+
+<main id="screen">
+  <section id="timers" aria-label="Timers" aria-live="off"></section>
+
+  <div id="clock">
+    <div id="clock-row"><span id="temperature" hidden></span><span id="date"></span></div>
+    <div id="time"></div>
+  </div>
+
+  <button id="add-timer" type="button" aria-label="Add a timer">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+  </button>
+
+  <div id="corner" class="screens-chrome">
+    <a id="open-timer-app" hidden></a>
+    <button id="open-fullscreen" type="button" aria-label="Full screen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+    <button id="open-settings" type="button" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</main>
+
+<dialog id="keypad" aria-label="New timer">
+  <output id="keypad-time">00:00:00</output>
+  <div id="keypad-keys"></div>
+  <div class="row">
+    <button id="keypad-cancel" type="button" class="secondary">Cancel</button>
+    <button id="keypad-start" type="button" class="primary">Start</button>
+  </div>
+</dialog>
+
+<dialog id="settings" aria-label="Settings">
+  <header><h2>Settings</h2><button id="settings-close" type="button" class="secondary">Done</button></header>
+
+  <section>
+    <h3>Pictures</h3>
+    <label class="check"><input id="pics-bundled" type="checkbox"> <span>Pictures in this folder (<span id="pics-bundled-n">0</span>)</span></label>
+    <label class="check"><input id="pics-uploads" type="checkbox"> <span>Pictures added on this tablet</span></label>
+    <div id="pics-thumbs" class="thumbs"></div>
+    <div class="row">
+      <input id="pics-file" type="file" accept="image/*" multiple hidden>
+      <button id="pics-add" type="button" class="secondary">Add pictures…</button>
+    </div>
+    <!-- Piwigo is skipped on this timer for now (Andy, 2026-12-03); the core reads it once the home Piwigo allows it. -->
+    <div id="piwigo-group" hidden>
+    <label class="field"><span>Piwigo address (blank: none)</span>
+      <input id="piwigo-url" type="url" placeholder="http://photos.local" autocomplete="off"></label>
+    <div class="row">
+      <select id="piwigo-album" aria-label="Piwigo album"><option value="0">All pictures</option></select>
+      <button id="piwigo-find" type="button" class="secondary">Find albums</button>
+    </div>
+    <p id="piwigo-status" class="note"></p>
+    </div>
+    <div class="row">
+      <label class="field small"><span>Change every (seconds)</span><input id="pics-every" type="number" min="3" max="3600" step="1"></label>
+      <label class="field small"><span>Order</span>
+        <select id="pics-order"><option value="sequential">In order</option><option value="random">Shuffled</option></select></label>
+    </div>
+  </section>
+
+  <section>
+    <h3>Weather</h3>
+    <label class="check"><input id="wx-on" type="checkbox"> <span>Show the temperature</span></label>
+    <p class="note">For <b id="wx-place"></b>, only when the tablet has internet.
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>
+      (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).</p>
+    <div class="row">
+      <input id="wx-search" type="search" placeholder="Another city…" aria-label="Find a city" autocomplete="off">
+      <button id="wx-find" type="button" class="secondary">Find</button>
+    </div>
+    <div id="wx-results" class="results"></div>
+    <div class="row">
+      <label class="check"><input type="radio" name="wx-unit" value="F"> <span>°F</span></label>
+      <label class="check"><input type="radio" name="wx-unit" value="C"> <span>°C</span></label>
+    </div>
+  </section>
+
+  <section>
+    <h3>Screen</h3>
+    <label class="check"><input id="awake" type="checkbox"> <span>Keep the screen on</span></label>
+    <p id="awake-how" class="note"></p>
+  </section>
+
+  <footer id="build-info" class="note"></footer>
+</dialog>
+
+<script src="vendor/nosleep.min.js"></script>
+<script src="core/screen.js"></script>
+<script src="core/time.js"></script>
+<script src="core/pictures.js"></script>
+<script src="core/engine-single.js"></script>
+<script src="core/weather.js"></script>
+<script src="pictures/list.js"></script>
+<script src="build-info.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+/* The Kitchen Timer's look, kept from the original (intake/KitchenTimer/style.css): pictures under a 30 % shade,
+   white timer rows across the top, the clock large in the bottom left, a round + in the bottom right. Font Awesome
+   and Open Sans came from the internet; the icons are now inline SVG and the font is the system's, so nothing is
+   fetched. (Claude Sonnet 5.5, 2026-12-03; DS-9) */
+:root {
+  --ink: #111;
+  --paper: #fff;
+  --shade: rgba(0, 0, 0, .3);
+  --ring: #d62828;
+  --control: 20vmin;
+  --gap: 2vmin;
+  --timer-text: 15vmin;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  color-scheme: dark;
+}
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; font-family: var(--font); }
+button { font: inherit; cursor: pointer; }
+svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+#stage { position: fixed; inset: 0; }
+#stage::after { content: ""; position: absolute; inset: 0; background: var(--shade); pointer-events: none; }
+#screen { position: fixed; inset: 0; }
+
+/* ---- Timers ---- */
+#timers {
+  position: absolute; top: 5vh; left: 5%; width: 90%;
+  display: flex; flex-direction: column; gap: var(--gap);
+}
+.timer { display: flex; align-items: center; gap: var(--gap); }
+.timer .control {
+  flex: 0 0 auto; width: var(--control); height: var(--control); border: 0; border-radius: 50%;
+  background: var(--paper); color: var(--ink); display: grid; place-items: center; padding: 0;
+}
+.timer .control svg { width: 50%; height: 50%; }
+.timer .control.plus { font-size: calc(var(--control) * .38); font-weight: 600; }
+.timer .left {
+  flex: 1 1 auto; min-height: var(--control); border-radius: calc(var(--control) / 10);
+  background: var(--paper); color: var(--ink); display: grid; place-items: center;
+  font-size: var(--timer-text); font-variant-numeric: tabular-nums; line-height: 1;
+}
+.timer.is-paused .left { opacity: .7; }
+.timer.is-ringing { animation: ring 1s infinite; border-radius: calc(var(--control) / 8); }
+@keyframes ring { 0%, 100% { background: var(--ring); } 50% { background: transparent; } }
+#timers.one .timer .left { font-size: calc(var(--timer-text) * 1.8); min-height: calc(var(--control) * 1.5); }
+
+/* ---- Clock ---- */
+#clock {
+  position: absolute; left: 30px; bottom: 30px; color: #fff;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, .7); display: flex; flex-direction: column; align-items: flex-start;
+}
+#clock-row { display: flex; gap: 30px; font-size: 5vh; padding-left: 10px; }
+#time { font-size: 20vh; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* ---- Buttons on the screen ---- */
+#add-timer {
+  position: absolute; right: 30px; bottom: 30px; width: 20vh; height: 20vh; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .5); color: #fff; padding: 4vh;
+}
+#add-timer svg { stroke-width: 2.6; }
+/* Above the + button: the timer rows use the whole top of the screen. */
+#corner { position: absolute; right: calc(30px + 6.5vh); bottom: calc(30px + 22vh); display: flex; flex-direction: column; gap: 1.5vh; }
+#corner button {
+  width: 7vh; height: 7vh; border: 0; border-radius: 50%; padding: 1.6vh;
+  background: rgba(0, 0, 0, .45); color: #fff;
+}
+#open-timer-app {
+  align-self: flex-end; white-space: nowrap; color: #fff; background: rgba(0, 0, 0, .45); border-radius: 99px;
+  padding: 1.2vh 2vh; font-size: 2.4vh; text-decoration: none;
+}
+#open-timer-app[hidden] { display: none; }
+button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* ---- Dialogs ---- */
+dialog {
+  border: 0; border-radius: 12px; padding: 20px; background: #fff; color: var(--ink);
+  color-scheme: light; max-height: 90vh; overflow: auto;
+}
+dialog::backdrop { background: rgba(0, 0, 0, .7); }
+dialog .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.primary, .secondary { border-radius: 8px; padding: 10px 20px; border: 2px solid #222; }
+.primary { background: #222; color: #fff; }
+.secondary { background: #fff; color: #222; }
+
+#keypad { text-align: center; }
+#keypad-time { display: block; font-size: 7vh; font-variant-numeric: tabular-nums; margin-bottom: 20px; }
+#keypad-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+#keypad-keys button { font-size: 5vh; padding: 15px; border-radius: 8px; border: 1px solid #bbb; background: #f4f4f4; }
+#keypad .row { justify-content: center; }
+#keypad .row button { font-size: 4vh; }
+
+#settings { width: min(640px, 92vw); font-size: 18px; }
+#settings header { display: flex; justify-content: space-between; align-items: center; }
+#settings h2 { margin: 0; font-size: 26px; }
+#settings h3 { margin: 0 0 8px; font-size: 19px; }
+#settings section { border-top: 1px solid #ddd; margin-top: 16px; padding-top: 14px; display: grid; gap: 10px; }
+.check { display: flex; gap: 8px; align-items: center; }
+.check input { width: 22px; height: 22px; }
+.field { display: grid; gap: 4px; flex: 1 1 14rem; }
+.field.small { flex: 0 1 12rem; }
+.field span { font-size: 15px; color: #555; }
+input[type=url], input[type=search], input[type=number], select { font: inherit; padding: 8px; border: 1px solid #999; border-radius: 6px; }
+input[type=search] { flex: 1 1 12rem; }
+.note { margin: 0; font-size: 15px; color: #555; }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
+.thumbs figure { margin: 0; position: relative; }
+.thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; }
+.thumbs button { position: absolute; top: 4px; right: 4px; border: 0; border-radius: 50%; width: 28px; height: 28px; background: rgba(0,0,0,.7); color: #fff; }
+.results { display: grid; gap: 6px; }
+.results button { text-align: left; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; background: #f7f7f7; }
+
+@media (max-width: 1023px) { :root { --control: 18vmin; --timer-text: 13.5vmin; } }
+@media (max-width: 767px) {
+  :root { --control: 15vmin; --timer-text: 15vmin; }
+  #timers { left: 0; width: 100%; }
+  #timers.one .timer .left { font-size: calc(var(--timer-text) * 1.5); }
+}
+@media (prefers-reduced-motion: reduce) { .timer.is-ringing { animation-duration: 2s; } }
