@@ -10,6 +10,7 @@
   --control: 20vmin;
   --gap: 2vmin;
   --timer-text: 15vmin;
+  --row: 90vw;          /* the timers' width (#timers) */
   --font: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   color-scheme: dark;
 }
@@ -36,12 +37,15 @@ svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width:
 .timer .left {
   flex: 1 1 auto; min-height: var(--control); border-radius: calc(var(--control) / 10);
   background: var(--paper); color: var(--ink); display: grid; place-items: center;
-  font-size: var(--timer-text); font-variant-numeric: tabular-nums; line-height: 1;
+  /* Never wider than the row: "00:00:00" is about 4.8 em, and the row is the timers' width less three buttons and
+     their gaps. The original ran off the right edge with one large timer on a 16:10 screen. (Claude Sonnet 5.5, 2026-12-03) */
+  --fit: calc((var(--row) - 3 * var(--control) - 3 * var(--gap)) / 4.8);
+  font-size: min(var(--timer-text), var(--fit)); font-variant-numeric: tabular-nums; line-height: 1;
 }
 .timer.is-paused .left { opacity: .7; }
 .timer.is-ringing { animation: ring 1s infinite; border-radius: calc(var(--control) / 8); }
 @keyframes ring { 0%, 100% { background: var(--ring); } 50% { background: transparent; } }
-#timers.one .timer .left { font-size: calc(var(--timer-text) * 1.8); min-height: calc(var(--control) * 1.5); }
+#timers.one .timer .left { font-size: min(calc(var(--timer-text) * 1.8), var(--fit)); min-height: calc(var(--control) * 1.5); }
 
 /* ---- Clock ---- */
 #clock {
@@ -112,6 +116,7 @@ input[type=search] { flex: 1 1 12rem; }
 @media (max-width: 767px) {
   :root { --control: 15vmin; --timer-text: 15vmin; }
   #timers { left: 0; width: 100%; }
-  #timers.one .timer .left { font-size: calc(var(--timer-text) * 1.5); }
+  :root { --row: 100vw; }
+  #timers.one .timer .left { font-size: min(calc(var(--timer-text) * 1.5), var(--fit)); }
 }
 @media (prefers-reduced-motion: reduce) { .timer.is-ringing { animation-duration: 2s; } }
